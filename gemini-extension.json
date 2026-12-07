@@ -1,12 +1,12 @@
 {
   "name": "whop-developer",
-  "version": "0.5.0",
-  "description": "Build on Whop: checkout and payments, webhooks, memberships and billing, payouts, marketplaces with subaccounts, Whop apps, embedded chat and communities, and migrating from Stripe or older Whop APIs.",
+  "version": "0.5.1",
+  "description": "Build on Whop: checkout and payments, webhooks, memberships and billing, payouts, marketplaces with subaccounts, Whop apps, embedded chat and communities, migrating from Stripe or older Whop APIs, and running a live Whop store (products, refunds, ads, websites).",
   "mcpServers": {
     "whop": {
       "httpUrl": "https://mcp.whop.com/claude/mcp",
       "headers": {
-        "X-Whop-Plugin": "skills/0.5.0 (gemini)"
+        "X-Whop-Plugin": "skills/0.5.1 (gemini)"
       }
     }
   }

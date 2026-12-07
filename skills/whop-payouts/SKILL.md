@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: whop
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Whop Payouts
@@ -132,21 +132,6 @@ Two options, both covered in [references/payout-portal.md](references/payout-por
 
 - **Embedded**: mount the Wallet elements (`BalanceElement`, `WithdrawElement`, `ActivityElement`) in your app with an access token your server mints for the subaccount. `WithdrawElement` lists payout methods, collects a new one, and creates the payout when the user confirms.
 - **Hosted**: create an account link with `use_case: "payouts_portal"` and redirect. It covers payouts, payout methods and identity verification.
-
-```ts
-import { WhopClient } from "@whop/sdk";
-
-const whop = new WhopClient({ token: process.env.WHOP_API_KEY! });
-
-const link = await whop.accountLinks.create({
-  account_id: "biz_xxxxxxxxxxxxx",
-  use_case: "payouts_portal",
-  return_url: "https://yourapp.com/payouts/complete",
-  refresh_url: "https://yourapp.com/payouts/refresh",
-});
-
-console.log(link.url);
-```
 
 `account_id` is the subaccount (or your own account) the user manages. Both URLs must start with `https://`. The only use cases are `payouts_portal` and `account_onboarding` (identity verification only, see `whop-platforms`).
 

@@ -15,7 +15,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: whop
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Whop
@@ -75,7 +75,7 @@ Each docs page is at `https://docs.whop.com/<path>.md`. Load the skill for the u
 
 ## Not covered by a skill
 
-Fetch the guide and follow it: ads and conversion tracking (`developer/ads/overview`), revenue and member stats (`developer/guides/stats`), affiliates (`developer/guides/affiliates`), hosted websites (`developer/websites/overview`), bounties (`developer/bounties/overview`). Anything else: start at `https://docs.whop.com/developer/start.md`, or the index at `https://docs.whop.com/llms.txt` (follow its "For Developers" index down to the page).
+For code, fetch the guide and follow it: ads and conversion tracking (`developer/ads/overview`), revenue and member stats (`developer/guides/stats`), affiliates (`developer/guides/affiliates`), hosted websites (`developer/websites/overview`), bounties (`developer/bounties/overview`). To do these on the live account instead (launch an ad, deploy a site, read stats), use `whop-operate`. Anything else: start at `https://docs.whop.com/developer/start.md`, or the index at `https://docs.whop.com/llms.txt` (follow its "For Developers" index down to the page).
 
 ## With the Whop MCP server
 

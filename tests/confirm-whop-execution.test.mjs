@@ -38,7 +38,7 @@ test("reads, ordinary writes, unknown tools and other servers pass through", () 
 
 test("the shipped tool list asks before refunds and cancellations, not reads", () => {
   const tools = loadTools();
-  for (const name of ["payments_refund", "memberships_cancel"]) assert.ok(decide(call(`mcp__whop__${name}`, {}), tools), name);
+  for (const name of ["payments_refund", "memberships_cancel", "payouts_create", "transfers_create"]) assert.ok(decide(call(`mcp__whop__${name}`, {}), tools), name);
   assert.equal(decide(call("mcp__whop__payments_list", {}), tools), null);
 });
 

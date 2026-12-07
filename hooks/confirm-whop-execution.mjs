@@ -5,7 +5,8 @@
 // model calls it. Make Claude Code ask the user before each one, even when the
 // Whop tools are always-allowed, so a model can't treat the original request
 // as the approval. Which tools ask comes from scripts/mcp-tools.json: every
-// tool the server flags `confirm` (financial, credential and destructive).
+// tool the server flags `confirm` (financial, credential and destructive),
+// including the money-out tools only a hand-added full server has.
 // Reads and ordinary writes pass through untouched.
 
 import { readFileSync } from "node:fs";
@@ -15,7 +16,8 @@ import { fileURLToPath } from "node:url";
 const PREFIX = /^mcp__(plugin_whop-developer_)?whop__/;
 
 export function loadTools(path = fileURLToPath(new URL("../scripts/mcp-tools.json", import.meta.url))) {
-  return JSON.parse(readFileSync(path, "utf8")).tools;
+  const { tools, offRoute } = JSON.parse(readFileSync(path, "utf8"));
+  return { ...offRoute, ...tools };
 }
 
 export function decide(input, tools = loadTools()) {

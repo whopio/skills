@@ -22,7 +22,9 @@ Drafts can be created without billing. Launching (`status: "active"`) cannot.
 3. **Payment method.** Check `accounts_preferences`. If its ads payment method
    is null, set `{"primary": {"type": "platform_balance"}}` via
    `accounts_update-preferences`. To fund the balance, send the user to their
-   Whop dashboard to add funds; this connection can't create deposits.
+   Whop dashboard to add funds. The plugin's connection can't create deposits; on
+   the full server, `deposits_create` returns a hosted deposit page to give the
+   user (it moves no money by itself).
 
 TikTok uses `social-accounts_connect` with `platform: "tiktok"`. Same authorize-url
 rule.
@@ -33,7 +35,9 @@ rule.
    a file they give you, or one already on their Whop account. This plugin does not
    generate images. Upload a local file with `files_create`, then
    `files_complete`; the resulting `file.id` is what `creatives` wants. If the user
-   has no creative yet, ask them for one.
+   has no creative yet, ask them for one. On the full server, `media_generate` with
+   `type: "image"` also returns a `file.id` (a 402 means fund first); it costs
+   money, so ask first.
 2. `ads_create`:
 
 ```json
@@ -56,12 +60,12 @@ rule.
 }
 ```
 
-3. **Hand off launching.** Show the user the draft campaign, its budget, and the
-   destination URL. Campaign updates are not available on this MCP connection, so
-   send the user to their Whop dashboard to launch the draft themselves. Do not
-   substitute `ad-campaigns_unpause`: it resumes a paused campaign, not a draft.
-   After the user finishes, call `ad-campaigns_get` to verify the status. Launching
-   spends money.
+3. **Confirm, then launch.** Show the user the draft campaign, its budget, and the
+   destination URL, and ask whether to launch. Only after a clear yes, call
+   `ad-campaigns_update` with `status: "active"`. Launching spends money. If your
+   tool list has no `ad-campaigns_update`, send the user to their Whop dashboard to
+   launch the draft. Never substitute `ad-campaigns_unpause`: it resumes a paused
+   campaign, not a draft. Verify the status with `ad-campaigns_get` afterwards.
 
 Pass exactly one of `ad_group` or `ad_group_id`. A nested `ad_campaign` object inside
 `ad_group` creates campaign + group + ad in one call — the API description

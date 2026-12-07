@@ -8,11 +8,12 @@ description: >-
   "create a checkout link", "pause my Whop ads", "deploy my Whop site", "form
   an LLC with Whop", "who cancelled this week". NOT for: writing code that
   calls the Whop API (pick the skill with the whop router), sending payouts
-  or transfers (not available on this connection; send the user to whop.com).
+  or transfers when the connection has no payout tools (send the user to
+  whop.com).
 license: Apache-2.0
 metadata:
   author: whop
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Run a Whop business
@@ -43,11 +44,12 @@ whatever else the user has set up. No CLI is needed.
 | --- | --- | --- |
 | Check who I am / what I can do | `connection_status` | — |
 | Ship a website on `*.whop.app` | `apps_create`, then `apps_deploy` | [references/websites.md](references/websites.md) |
-| Sell something | `products_*`, `plans_*`, `checkout-configurations_*` | — |
+| Sell something | `products_*`, `variants_*`, `checkout-configurations_*` | — |
 | Customers and access | `members_*`, `memberships_*` | — |
 | Payments, refunds, disputes | `payments_*`, `refunds_*`, `disputes_*` | — |
 | Run ads | `ads_*`, `ad-campaigns_*`, `ad-groups_*` | [references/ads.md](references/ads.md) |
 | Form an LLC or C-corp | `accounts_form_company` | [references/formation.md](references/formation.md) |
+| Hire | `bounties_*`, `bounty-submissions_*` | — |
 | Measure | `stats_*`, `exports_*`, `events_*`, `people_*` | — |
 | Developer surface | `apps_*`, `app-builds_*`, `api-keys_*`, `webhooks_*` | — |
 
@@ -89,10 +91,16 @@ with `files_create` / `files_complete`, register it with `app-builds_create`, th
 
 ## What these tools cannot reach
 
-This connection deliberately leaves out AI media generation and anything that moves
-money out of the account: payouts, transfers, bounty rewards, card issuing, balance
-top-ups, and trading. If the user asks for one of those, say it is not available
-here and send them to whop.com to do it themselves. Do not look for a workaround.
+The plugin's connection (`https://mcp.whop.com/claude/mcp`) deliberately leaves out
+AI media generation and anything that moves money out of the account: payouts,
+transfers, bounty rewards, card issuing, balance top-ups, and trading. If the user
+asks for one of those and the tool isn't in your list, say it is not available here
+and send them to whop.com to do it themselves. Do not look for a workaround.
+
+A user who added the full server (`https://mcp.whop.com/mcp`) has them:
+`payouts_create`, `transfers_create`, `deposits_create`, `cards_create`,
+`bounties_create` and `media_generate`. Each moves or spends money, so say the
+amount and the recipient and get a yes before the call.
 
 Passkeys and OAuth grants (`users_me_passkeys*`, `users_me_oauth_grants*`) need a
 first-party whop.com browser session and are also absent. Send the user to whop.com

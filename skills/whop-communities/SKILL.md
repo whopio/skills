@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   author: whop
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Whop Communities
@@ -138,21 +138,7 @@ Whop chat renders inside your own product through the chat elements, authenticat
 
 ## Sync your users
 
-```ts
-import { WhopClient } from "@whop/sdk";
-
-const whop = new WhopClient({ token: process.env.WHOP_API_KEY! });
-
-const account = await whop.accounts.create({
-  email: "user@example.com",
-  title: "Jane Doe",
-  metadata: { internal_user_id: "user_12345" },
-});
-
-console.log(account.owner.id);
-```
-
-Store `account.owner.id` against your user and pass it as `user_id` when minting. To show an account-specific name and avatar in chat, call `users.update({ id, account_id, name, profile_picture: { id: "file_..." } })`; without `account_id` it changes the user's global profile. That needs `user:profile:update` on the key. Details in [references/chat-auth.md](references/chat-auth.md).
+Create a subaccount per user with `accounts.create({ email, title, metadata })` (code in [references/chat-auth.md](references/chat-auth.md)). Store `account.owner.id` against your user and pass it as `user_id` when minting. To show an account-specific name and avatar in chat, call `users.update({ id, account_id, name, profile_picture: { id: "file_..." } })`; without `account_id` it changes the user's global profile. That needs `user:profile:update` on the key. Details in [references/chat-auth.md](references/chat-auth.md).
 
 ## Create a conversation
 

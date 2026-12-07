@@ -35,9 +35,9 @@ function operation(toolName, method, path, safety) {
   };
 }
 
-function fakeServer({ docs = true, operations = [] } = {}) {
+function fakeServer({ docs = true, operations = [], surfaces = 'export const CLAUDE_DIRECTORY_EXCLUSIONS = new Map([\n\t["POST /payouts", "moves money"],\n]);\n' } = {}) {
   const repo = mkdtempSync(join(tmpdir(), "fake-mcp-"));
-  write(repo, "packages/server/src/policy/surfaces.ts", 'export const CLAUDE_DIRECTORY_EXCLUSIONS = new Map([\n\t["POST /payouts", "moves money"],\n]);\n');
+  write(repo, "packages/server/src/policy/surfaces.ts", surfaces);
   write(repo, "apps/worker/src/mcp-handler.ts", `createHandler({\n\tfeedbackSink: sink,\n\tdocs: ${docs},\n\tchatGptCompat: true,\n});\n`);
   write(repo, "packages/server/src/runtime/server.ts", 'const CONNECTION_STATUS_TOOL = { name: "connection_status" };\n');
   write(repo, "packages/server/src/runtime/feedback.ts", '\t{\n\t\tname: "report_feedback",\n\t},\n\t{\n\t\tname: "ask_question",\n\t},\n');
@@ -78,12 +78,25 @@ test("first sync writes the surface's tools, built-ins included, exclusions left
   const { tools, report } = sync(root, fakeServer(), summary(["payouts_create  POST /payouts  [native]  mutating,financial,confirm"]));
   assert.equal(tools.tools.things_list0, "read_only");
   assert.equal(tools.tools.payouts_create, undefined, "excluded on claude_directory");
+  assert.equal(tools.offRoute.payouts_create, "mutating,financial,confirm");
   for (const name of ["connection_status", "report_feedback", "ask_question", "docs_search", "docs_query", "search", "fetch"]) {
     assert.ok(name in tools.tools, name);
   }
   assert.equal(tools.surface, "claude_directory (https://mcp.whop.com/claude/mcp)");
   assert.match(tools.source, /^https:\/\/github\.com\/whopio\/whop-mcp-server\/tree\/[0-9a-f]{40}$/);
   assert.match(report, /127 tools\*\* \(127 added, 0 removed/);
+});
+
+test("every entry of a Set of exclusions is left out, and later lists are not read", () => {
+  const surfaces = 'export const CLAUDE_DIRECTORY_EXCLUSIONS = new Set([\n\t// moves money\n\t"POST /payouts", // withdraws\n\t"POST /transfers",\n]);\nexport const OTHER = new Set(["POST /refunds"]);\n';
+  const { tools } = sync(skillsRoot(), fakeServer({ surfaces }), summary([
+    "payouts_create  POST /payouts  [native]  mutating,financial,confirm",
+    "transfers_create  POST /transfers  [native]  mutating,financial,confirm",
+    "refunds_create  POST /refunds  [native]  mutating,financial,confirm",
+  ]));
+  assert.equal(tools.tools.payouts_create, undefined);
+  assert.equal(tools.tools.transfers_create, undefined);
+  assert.equal(tools.tools.refunds_create, "mutating,financial,confirm");
 });
 
 test("a second sync with the same tools changes nothing, even from a new server commit", () => {

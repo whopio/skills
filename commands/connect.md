@@ -13,9 +13,9 @@ Load the `whop-api` skill. Its `references/mcp.md` covers the MCP server.
 
 Call `connection_status`.
 
-- **It works.** Report the signed-in user, the permission profile and the number of tools, and whether `docs_search` is available for reading the docs. Then call `accounts_list` and name each business with its `biz_` ID. If `account_id` in the status is null, say that no business is bound: each call picks one with `account_id`. If the user named a business, say whether it's in the list.
-- **The tool doesn't exist.** The server isn't loaded. In Claude Code, run `/plugin` to check that `whop-developer` is enabled, then `/mcp` to see the `whop` server's state. Restart after installing a plugin. In other tools, open their MCP settings.
-- **It returns `not_authenticated`.** Sign-in isn't finished. In Claude Code, run `/mcp`, pick `whop` and authenticate: a browser opens to Whop. No API key is involved.
+- **It works.** Report the signed-in user, the permission profile and the number of tools, and whether `docs_search` is available for reading the docs. Then call `accounts_list` and name each business with its `biz_` ID. If `account_id` in the status is null, say that no business is bound: each call picks one with `account_id`. If the list is empty, say the user has no Whop business yet and point them at whop.com. If the user named a business, say whether it's in the list; don't switch accounts yourself.
+- **The tool doesn't exist.** The server isn't loaded. In Claude Code, run `/plugin` to check that `whop-developer` is enabled, then `/mcp` to see the `whop` server's state. Restart after installing a plugin. In Grok, open `/plugins` and `/mcps` (`grok mcp doctor whop` diagnoses it). In other tools, open their MCP settings.
+- **It returns `not_authenticated`.** Sign-in isn't finished. In Claude Code, run `/mcp`, pick `whop` and authenticate (in Grok, select `whop` in `/mcps` and press `i`): a browser opens to Whop. No API key is involved.
 
 Say plainly what was granted: the connection acts as this user, on their **live** account, across every business they manage, and it can't reach sandbox. They can disconnect it from `/mcp`.
 

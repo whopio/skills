@@ -335,12 +335,14 @@ def check_mcp_tool_names() -> None:
         if "results" not in mock.parts and mock.stem not in tools:
             error(mock, f"mocks MCP tool {mock.stem!r}, which isn't on the plugin's MCP route (scripts/mcp-tools.json)")
     files = [*SKILLS_DIR.rglob("*.md"), *COMMANDS_DIR.glob("*.md"), *AGENTS_DIR.glob("*.md"), ROOT / "hooks" / "session-start.mjs"]
+    # Off-route tools exist on the full server, so a skill may name them for users who added it.
+    named = tools | set(data.get("offRoute", {}))
 
     for path in files:
         for line_number, line in enumerate(path.read_text().splitlines(), start=1):
             for token in re.findall(r"`([a-z][a-z-]*_[a-z][a-z_-]*)`", line):
-                if token.split("_", 1)[0] in groups and token not in tools and token not in NOT_MCP_TOOLS:
-                    error(f"{relative(path)}:{line_number}", f"MCP tool {token!r} isn't on the plugin's MCP route (scripts/mcp-tools.json)")
+                if token.split("_", 1)[0] in groups and token not in named and token not in NOT_MCP_TOOLS:
+                    error(f"{relative(path)}:{line_number}", f"MCP tool {token!r} isn't on the Whop MCP server (scripts/mcp-tools.json)")
 
 
 def check_skill_feedback() -> None:
