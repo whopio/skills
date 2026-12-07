@@ -42,6 +42,15 @@ test("the shipped tool list asks before refunds and cancellations, not reads", (
   assert.equal(decide(call("mcp__whop__payments_list", {}), tools), null);
 });
 
+test("asks before launching an ad campaign, not before other campaign updates", () => {
+  const tools = loadTools();
+  const launch = decide(call("mcp__plugin_whop-developer_whop__ad-campaigns_update", { id: "adcamp_x", status: "active" }), tools);
+  assert.equal(launch.hookSpecificOutput.permissionDecision, "ask");
+  assert.match(launch.hookSpecificOutput.permissionDecisionReason, /ad-campaigns_update` \(id adcamp_x\) moves money/);
+  assert.equal(decide(call("mcp__whop__ad-campaigns_update", { id: "adcamp_x", title: "Growth" }), tools), null);
+  assert.equal(decide(call("mcp__whop__ad-campaigns_update", { id: "adcamp_x", status: "paused" }), tools), null);
+});
+
 test("the hook process prints the decision as JSON and exits 0 on bad input", () => {
   const hit = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify(call("mcp__plugin_whop-developer_whop__payments_refund", { id: "pay_x" })),

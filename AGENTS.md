@@ -6,7 +6,7 @@ Instructions for any agent or person changing this repo. `CLAUDE.md` imports thi
 
 Agent skills for **developers building on Whop**: taking payments, verifying webhooks, managing memberships, paying people out, running a marketplace with subaccounts, building Whop apps, embedding chat, and migrating to Whop. Each skill is a folder under `skills/` that follows the [Agent Skills specification](https://agentskills.io/specification.md).
 
-Operating a live Whop business by hand ("refund this customer", "launch my store", "run ads") is **not** this repo's job. That lives in [`whopio/plugins`](https://github.com/whopio/plugins) and the `whop` CLI's own skill (`whop skills add`). Skills here hand off to those instead of duplicating them.
+Operating a live Whop business ("refund this customer", "launch my store", "run ads") is the `whop-operate` skill here, through the same Whop MCP sign-in; this repo is its source. The older [`whopio/plugins`](https://github.com/whopio/plugins) plugin points here, and the `whop` CLI keeps its own skill (`whop skills add`).
 
 ```
 whop              router: inspect the project, pick the skill for the goal, docs fallbacks when a skill isn't installed

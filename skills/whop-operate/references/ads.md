@@ -62,7 +62,8 @@ rule.
 
 3. **Confirm, then launch.** Show the user the draft campaign, its budget, and the
    destination URL, and ask whether to launch. Only after a clear yes, call
-   `ad-campaigns_update` with `status: "active"`. Launching spends money. If your
+   `ad-campaigns_update` with `status: "active"`. Launching spends money, so the
+   host asks the user to approve that call too, even after an earlier yes. If your
    tool list has no `ad-campaigns_update`, send the user to their Whop dashboard to
    launch the draft. Never substitute `ad-campaigns_unpause`: it resumes a paused
    campaign, not a draft. Verify the status with `ad-campaigns_get` afterwards.
