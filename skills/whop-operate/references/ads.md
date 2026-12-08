@@ -36,8 +36,10 @@ rule.
    generate images. Upload a local file with `files_create`, then
    `files_complete`; the resulting `file.id` is what `creatives` wants. If the user
    has no creative yet, ask them for one. On the full server, `media_generate` with
-   `type: "image"` also returns a `file.id` (a 402 means fund first); it costs
-   money, so ask first.
+   `type: "image"` can make one (a 402 means fund first); it costs money, so ask
+   first. It is async: keep the returned media id and poll `media_get` until
+   `status` is `"ready"`, then use its `file.id`. On `"failed"`, stop and tell the
+   user. Never pass a `file.id` to `ads_create` before the media is ready.
 2. `ads_create`:
 
 ```json
@@ -62,8 +64,10 @@ rule.
 
 3. **Confirm, then launch.** Show the user the draft campaign, its budget, and the
    destination URL, and ask whether to launch. Only after a clear yes, call
-   `ad-campaigns_update` with `status: "active"`. Launching spends money, so the
-   host asks the user to approve that call too, even after an earlier yes. If your
+   `ad-campaigns_update` with `status: "active"`. Launching spends money: in Claude
+   Code the plugin's hook also asks the user to approve that call. Other hosts have
+   no such hook, so right before the call ask for an explicit "yes" in chat to this
+   exact campaign and budget, and make it alone, never batched with other calls. If your
    tool list has no `ad-campaigns_update`, send the user to their Whop dashboard to
    launch the draft. Never substitute `ad-campaigns_unpause`: it resumes a paused
    campaign, not a draft. Verify the status with `ad-campaigns_get` afterwards.
